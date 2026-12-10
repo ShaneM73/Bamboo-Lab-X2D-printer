@@ -98,7 +98,7 @@ const frame = grp();
 [[-168,-175],[168,-175],[-168,175],[168,175]].forEach(a => cyl(15,8, mat(0x111316), a[0],4,a[1],"y", frame));
 edges(slab(392,406,24,62, mat(C.body), 0,8,0, frame, rr(360,374,10)));
 slab(386,400,22,10, mat(C.body), 0,8,0, frame);
-edges(slab(392,406,24,34, mat(C.body), 0,440,0, frame, rr(340,352,14)));
+edges(slab(392,406,24,38, mat(C.body), 0,440,0, frame, rr(340,352,14)));
 [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([sx,sz]) => { const X = 196, Z = 203, r = 24, t = 14, L = 30, s = new T.Shape();
   s.moveTo(sx*X, sz*(Z-L)); s.lineTo(sx*X, sz*(Z-r)); s.quadraticCurveTo(sx*X, sz*Z, sx*(X-r), sz*Z); s.lineTo(sx*(X-L), sz*Z);
   s.lineTo(sx*(X-L), sz*(Z-t)); s.lineTo(sx*(X-t), sz*(Z-t)); s.lineTo(sx*(X-t), sz*(Z-L)); s.lineTo(sx*X, sz*(Z-L));
@@ -118,12 +118,13 @@ asShell(panel(346,370,10,4, mat(C.glass,{a:.16,r:.1}), 173,185,0, door), .04);
 edges(asShell(panel(346,370,10,5, mat(0x15181c,{a:1}), 173,185,0, door, rr(312,336,6)), .12), .6);
 asShell(box(8,38,12, mat(C.silver,{m:.5,r:.35,a:1}), 341,185,8, door), .2);
 const topG = exo(grp(0,474,0,enc), 0,110,0);
-edges(asShell(slab(384,398,20,4, mat(C.glass,{a:.16,r:.1}), 0,0,0, topG), .04), .6);
+edges(asShell(slab(338,350,13,4, mat(C.glass,{a:.16,r:.1}), 0,0,0, topG), .04), .6);
 part("enclosure", enc, door, V(300,300,4));
 
-/* Touchscreen: 5-inch 16:9, front top left */
-const scr = exo(grp(-80,470,190), 0,70,90); scr.rotation.x = -.42;
-edges(panel(126,82,8,12, mat(C.dark), 0,43,0, scr), .5); box(30,10,10, mat(C.dark), 0,2,-4, scr);
+/* Touchscreen: 5-inch 16:9. It hangs in front of the top front edge, on the left, from a round pivot at its left end */
+const scr = exo(grp(-82,452,224), 0,40,120); scr.rotation.x = -.26;
+edges(panel(126,82,8,12, mat(C.dark), 0,0,0, scr), .5); cyl(12,18, mat(C.silver,{m:.4,r:.4}), -72,-4,-10,"x", scr);
+box(30,24,14, mat(C.body), -146,451,209).userData.part = "screen";              // pivot mount on the frame
 const scrCv = document.createElement("canvas"); scrCv.width = 444; scrCv.height = 250;
 const scrTx = new T.CanvasTexture(scrCv); scrTx.encoding = T.sRGBEncoding;
 function drawScreen(o){ o = o || {tag:"Ready", pct:null, l1:"Left 25°C   Right 25°C", l2:"Bed 25°C   Chamber 25°C"}; const g = scrCv.getContext("2d");
@@ -134,9 +135,13 @@ function drawScreen(o){ o = o || {tag:"Ready", pct:null, l1:"Left 25°C   Right 
     g.fillStyle = "#e8f1f5"; g.font = "600 27px sans-serif"; const t = Math.round(o.pct*100) + "%"; g.fillText(t, 360 - g.measureText(t).width/2, 160); }
   g.font = "600 20px sans-serif"; const w = Math.min(280, g.measureText(o.tag).width + 28); g.fillStyle = "#f07d26"; g.fillRect(24,176,w,42); g.fillStyle = "#0d1a22"; g.fillText(o.tag, 38, 204, 252); scrTx.needsUpdate = true; }
 drawScreen();
-{ const f = add(new T.PlaneGeometry(110.7,62.3), new T.MeshBasicMaterial({map:scrTx}), 0,43,6.2, scr); f.userData.part = "screen"; reg.screen = {meshes:[f]}; }
-box(14,6,8, mat(0x0d0f11), -168,462,201, root).userData.part = "screen";     // USB-A port
-part("screen", scr, scr, V(0,50,7));
+{ const f = add(new T.PlaneGeometry(110.7,62.3), new T.MeshBasicMaterial({map:scrTx}), 0,0,6.2, scr); f.userData.part = "screen"; reg.screen = {meshes:[f]}; }
+part("screen", scr, scr, V(0,30,7));
+/* USB-A port: on the top surface at the front left corner; the drive goes in from above */
+const usbSlot = box(15,1.2,7, mat(0x0d0f11), -168,478.4,190);
+const usbD = exo(grp(-168,478,190), 0,70,0);
+box(12.5,6,4.6, mat(C.steel,{m:.8,r:.3}), 0,3,0, usbD); edges(box(17,26,8, mat(C.silver,{m:.5,r:.4}), 0,19,0, usbD), .6); box(17,5,8.2, mat(C.teal,{e:0x0a3940}), 0,30,0, usbD);
+part("usb", [usbSlot, usbD], usbD, V(0,36,0));
 
 /* CoreXY: motors at the rear corners, Y rods at the sides, X beam with two rods */
 const mot = grp();
@@ -265,11 +270,13 @@ function spool(color, parent, x, y, z){ const g = grp(x,y,z,parent), s = grp(0,0
   cyl(86,56, mat(color,{r:.5}), 0,0,0,"y", s); [-31,31].forEach(o => cyl(100,4, mat(0x23282e,{a:.82}), 0,o,0,"y", s));
   cyl(27,66, mat(0x111316), 0,0,0,"y", s); for (let i=0;i<3;i++){ const b = box(8,67,30, mat(0x2f353c), 0,0,0, s); b.rotation.y = i*Math.PI*2/3; b.translateZ(46); }
   return g; }
-const extG = exo(grp(0,0,0), 130,0,-60);
-const extSp = spool(C.sup, extG, 246,360,-110);
-box(84,14,10, mat(C.body2), 172,360,-212, extG); box(10,14,110, mat(C.body2), 209,360,-162, extG); cyl(11,70, mat(C.body2), 244,360,-110,"x", extG);
-A.spool = pt(extG, 246,274,-118);
-part("extspool", extG, extG, V(282,440,-110));
+const extG = exo(grp(0,0,0), 150,0,-70);
+const extSp = spool(C.sup, extG, 246,362,-226);
+cyl(13,190, mat(C.body2), 201,362,-226,"x", extG); cyl(17,6, mat(C.body2), 293,362,-226,"x", extG);          // holder arm and end stop
+cyl(6,96, mat(C.body2), 196,464,-216,"x", extG); cyl(4,12, mat(C.steel,{m:.6}), 146,464,-216,"x", extG);    // filament guide above the spool
+tube([V(246,448,-226), V(245,459,-221), V(242,464,-216)], 1.1, mat(C.sup), extG);
+A.spool = pt(extG, 140,464,-216);
+part("extspool", extG, extG, V(284,447,-226));
 
 /* AMS 2 Pro: 372 × 280 × 226 mm, standing on the top glass */
 const ams = grp(0,478,-25);
@@ -299,16 +306,17 @@ part("ams", ams, ams, V(170,150,138));
 /* PTFE tubes follow their end points, so they stretch in the exploded view */
 const mTube = () => mat(C.ptfe,{a:.78,r:.4});
 const tubes = Array.from({length:6}, () => tube([V(0,0,0),V(0,1,0)], 2.3, mTube()));
+tubes[2].material.color.copy(lin(0x8c959e));                         // the 555 mm main tube is grey, the others white
 part("ptfe", tubes, buffer, V(-70,20,-20));
 const L = (a,b,t,ox,oy,oz) => V(a.x+(b.x-a.x)*t+(ox||0), a.y+(b.y-a.y)*t+(oy||0), a.z+(b.z-a.z)*t+(oz||0));
 const O = (a,x,y,z) => V(a.x+x, a.y+y, a.z+z);
 function routes(){ const p = {}; for (const k in A) p[k] = wp(A[k]);
   const inside = (a,h) => [a, O(a,10,2,28), L(a,h,.55,0,14,0), O(h,0,30,-8), h];
   return [
-    [p.amsOut, O(p.amsOut,0,-4,-40), L(p.amsOut,p.bufInU,.7,50,0,-34), O(p.bufInU,26,6,-6), p.bufInU],          // 0 AMS → buffer upper inlet
+    [p.amsOut, O(p.amsOut,0,-4,-40), L(p.amsOut,p.bufInU,.7,18,0,-34), O(p.bufInU,26,6,-6), p.bufInU],          // 0 AMS → buffer upper inlet
     [p.bufOutU, O(p.bufOutU,-24,4,-14), L(p.bufOutU,p.brMain,.5,-18,0,-44), O(p.brMain,0,-12,-26), p.brMain],  // 1 buffer → main bracket
     [...inside(p.inMain, p.headMain)],                                                                           // 2 bracket → main inlet
-    [p.spool, L(p.spool,p.bufInL,.35,0,-14,-70), L(p.spool,p.bufInL,.8,20,-4,-26), O(p.bufInL,24,-4,-6), p.bufInL], // 3 spool → buffer lower inlet
+    [p.spool, L(p.spool,p.bufInL,.35,0,0,-44), L(p.spool,p.bufInL,.8,24,-4,-26), O(p.bufInL,24,-4,-6), p.bufInL], // 3 spool → buffer lower inlet
     [p.bufOutL, O(p.bufOutL,-22,-2,-16), L(p.bufOutL,p.auxIn,.5,-6,-22,-26), O(p.auxIn,0,-24,-2), p.auxIn],    // 4 buffer → auxiliary extruder
     [p.auxOut, O(p.auxOut,-10,6,0), O(p.brAux,2,10,-22), p.brAux, ...inside(p.inAux, p.headAux)]               // 5 extruder → right inlet
   ]; }
@@ -331,9 +339,9 @@ const setOf = id => GROUPS[id] || [id];
 function boxOf(id){ const b = new T.Box3(); setOf(id).forEach(k => reg[k] && reg[k].meshes.forEach(m => { if (m.material.opacity !== 0 || !m.material.transparent) b.expandByObject(m); })); return b; }
 
 /* Labels */
-const LBASE = ["ams","screen","toolhead","bed","corexy","switcher","auxextruder","buffer","exhaust","extspool","purge"];
+const LBASE = ["ams","screen","usb","toolhead","bed","corexy","switcher","auxextruder","buffer","exhaust","extspool","purge"];
 const LEX = ["enclosure","frame","zaxis","heater","rfan","camera","extruder","mainnozzle","auxnozzle","flowblocker","cutter","spools","feeders","hub","dryer"];
-const REARL = {auxextruder:1, buffer:1, exhaust:1, purge:1}, FRONTL = {screen:1};
+const REARL = {auxextruder:1, buffer:1, exhaust:1, purge:1}, FRONTL = {screen:1, usb:1};
 const LABELS = [...LBASE, ...LEX].filter(id => reg[id] && reg[id].anchor);
 const labEls = LABELS.map(id => { const b = document.createElement("button"); b.className = "lab"; b.dataset.p = id; b.innerHTML = `<i></i><b>${esc(PARTS[id].n)}</b>`; b.setAttribute("aria-label", PARTS[id].n);
   b.addEventListener("click", () => selectPart(id, !iso)); $("#labels").appendChild(b); return b; });

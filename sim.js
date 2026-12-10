@@ -85,8 +85,8 @@ function renderApp(){
   pane.innerHTML = `<p class="kick">Simulation</p><h2>Run a print from app to finished part</h2>
     <p>Pick a job, slice it and press Start Print. The 3D printer runs the whole job, and this panel and the printer's own screen report it.</p>
     <div class="app"><div class="app-bar"><span>${bar}</span><span>Simulated app</span></div><div class="app-body">${body}</div></div>
-    <p class="note">This panel is a simplified stand-in for Bambu Handy and Bambu Studio, not a copy of their screens. Button names, print options, grouping modes and speed modes follow the X2D user manual. The manual does not list the pre-print stages one by one, so their order here is a typical one built from the calibrations it names. Stage lengths are compressed, and temperatures, times and filament weights are typical values for illustration.</p>` +
-    srcHtml(["manual","wintro","wfaq"]);
+    <p class="note">This panel is a simplified stand-in for Bambu Handy and Bambu Studio, not a copy of their screens. Button names, print options, grouping modes and speed modes follow the X2D user manual. On the real touchscreen the same job starts from Print Files, then Next, then Print; in Bambu Studio the buttons are Slice Plate, Print Plate and Send. The manual does not list the pre-print stages one by one, so their order here is a typical one built from the calibrations it names. Stage lengths are compressed, and temperatures, times and filament weights are typical values for illustration.</p>` +
+    srcHtml(["manual","wfirst","wintro","wfaq"]);
   if (SIM.screen === "device") { updMonitor(true); }
 }
 
@@ -112,7 +112,7 @@ function updMonitor(force){
       `<button class="play" data-act="pause">${SIM.paused ? "Resume" : "Pause"}</button><button class="mini" data-act="stop">Stop</button><button class="mini" data-act="skip">Skip ahead</button>` +
       (s.id === "print" && !SIM.paused ? '<button class="mini" data-act="tangle">Simulate a filament tangle</button>' : "");
     $("#m-log").innerHTML = SIM.log.map(x => `<li>${esc(x)}</li>`).join("");
-    $("#m-done").innerHTML = SIM.finished ? `<div class="alert"><strong>What to do now</strong><br>1. Wait for the bed and the part to cool.<br>2. Pinch the plate edge, lift it off and flex it to free the part.<br>3. ${j.dual ? "Remove the prime tower, scrape off the prime line and peel the support away." : "Scrape off the prime line."}<br>4. Put the plate back against the stopper and empty the waste bin.</div>` : ""; }
+    $("#m-done").innerHTML = SIM.finished ? `<div class="alert"><strong>What to do now</strong><br>1. Wait until the bed and the part reach room temperature.<br>2. Lift the plate out and flex it gently to free the part.<br>3. ${j.dual ? "Remove the prime tower, scrape off the prime line and peel the support away." : "Scrape off the prime line."}<br>4. Put the plate back against the stopper and empty the waste bin.</div>` : ""; }
 }
 
 function startJob(){
